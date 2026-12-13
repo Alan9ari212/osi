@@ -1,861 +1,680 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Emergency Location Information Tool</title>
-
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-* {
-    box-sizing: border-box;
+{
+box-sizing: border-box;
 }
-
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    color: #243b55;
+margin: 0;
+font-family: Arial, sans-serif;
+background: #eef3f8;
+color: #172333;
 }
-
 header {
-    background: #21466a;
-    color: white;
-    margin: 10px;
-    padding: 17px 22px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+background: #173d5c;
+color: white;
+padding: 18px 24px;
+display: flex;
+justify-content: space-between;
+align-items: center;
 }
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+header h1 {
+margin: 0;
+font-size: 22px;
 }
-
-.logo-icon {
-    background: #f44336;
-    padding: 12px;
-    border-radius: 50%;
-    font-size: 24px;
-}
-
-header h2 {
-    font-size: 19px;
-    margin: 0;
-}
-
 header p {
-    font-size: 12px;
-    margin-bottom: 0;
+margin: 6px 0 0;
+color: #d5e3ef;
+font-size: 13px;
 }
-
-.header-links {
-    font-size: 13px;
-    cursor: pointer;
+main {
+display: grid;
+grid-template-columns: 245px minmax(280px, 1fr) 330px;
+gap: 12px;
+padding: 14px;
+min-height: calc(100vh - 120px);
 }
-
-.main {
-    display: grid;
-    grid-template-columns: 250px minmax(300px, 1fr) 340px;
-    gap: 10px;
-    margin: 10px;
-    height: calc(100vh - 155px);
-    min-height: 550px;
-}
-
 .panel {
-    background: white;
-    border: 1px solid #dce5ef;
-    border-radius: 7px;
-    padding: 15px;
-    overflow-y: auto;
-    min-height: 0;
+background: white;
+padding: 16px;
+border-radius: 9px;
+border: 1px solid #dce5ed;
+min-width: 0;
 }
-
+h2 {
+font-size: 16px;
+}
 input[type="text"] {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #cbd8e6;
-    border-radius: 5px;
-    outline: none;
+width: 100%;
+padding: 12px;
+border: 1px solid #ccd6df;
+border-radius: 6px;
+margin-top: 10px;
 }
-
-input[type="text"]:focus {
-    border-color: #0870dc;
-}
-
-.example {
-    font-size: 11px;
-    color: #71849a;
-    margin-bottom: 25px;
-}
-
-.service {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 11px;
-    border: 1px solid #dce5ef;
-    border-radius: 6px;
-    margin-bottom: 9px;
-    font-size: 12px;
-}
-
-.service-name {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-
-.circle {
-    width: 30px;
-    height: 30px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: white;
-    border-radius: 50%;
-    font-size: 16px;
-}
-
-.red { background: #ef4038; }
-.blue { background: #1474dc; }
-.green { background: #079c80; }
-
-input[type="checkbox"] {
-    accent-color: #0870dc;
-    width: 16px;
-    height: 16px;
-}
-
 button {
-    width: 100%;
-    background: #0870dc;
-    color: white;
-    padding: 13px;
-    border: none;
-    border-radius: 5px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 12px;
+background: #1267c5;
+color: white;
+border: none;
+padding: 13px;
+border-radius: 6px;
+cursor: pointer;
+font-weight: bold;
 }
-
 button:hover {
-    background: #075bb5;
+background: #0c55a5;
 }
-
 button:disabled {
-    opacity: 0.6;
-    cursor: wait;
+opacity: .6;
+cursor: wait;
 }
-
-#status {
-    font-size: 11px;
-    color: #647b93;
-    margin-top: 12px;
-    line-height: 1.5;
+#searchButton {
+width: 100%;
+margin-top: 20px;
 }
-
-/* GOOGLE MAP */
-
-.map-panel {
-    position: relative;
-    padding: 0;
-    overflow: hidden;
-    background: #e5edf3;
-    border-radius: 7px;
-    border: 1px solid #dce5ef;
+.service {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 13px 0;
+border-bottom: 1px solid #eee;
+font-size: 14px;
 }
-
-#googleMap {
-    width: 100%;
-    height: 100%;
-    min-height: 550px;
-    border: 0;
-    display: block;
+.service input {
+margin-left: auto;
 }
-
-.map-link {
-    position: absolute;
-    bottom: 12px;
-    left: 12px;
-    width: auto;
-    padding: 9px 14px;
-    margin: 0;
-    background: white;
-    color: #1264b0;
-    border: 1px solid #ccd9e5;
-    text-decoration: none;
-    font-size: 12px;
-    border-radius: 5px;
-    z-index: 2;
+.icon {
+width: 29px;
+height: 29px;
+border-radius: 50%;
+display: inline-grid;
+place-items: center;
+color: white;
+flex-shrink: 0;
 }
-
-/* RESULTS */
-
-.results-title {
-    font-size: 17px;
-    margin: 5px 0;
+.red { background: #e94f50; }
+.blue { background: #2478c9; }
+.orange { background: #f07842; }
+.green { background: #209b78; }
+#map {
+width: 100%;
+height: 100%;
+min-height: 600px;
+border-radius: 7px;
 }
-
-.subtitle {
-    font-size: 11px;
-    color: #71849a;
-    margin-bottom: 15px;
-}
-
 .result-card {
-    display: flex;
-    gap: 11px;
-    padding: 12px;
-    border: 1px solid #dce5ef;
-    border-radius: 7px;
-    margin-bottom: 10px;
-    cursor: pointer;
+border: 1px solid #e1e8ef;
+border-radius: 8px;
+padding: 12px;
+margin-top: 12px;
+display: flex;
+gap: 10px;
+cursor: pointer;
 }
-
 .result-card:hover {
-    background: #f0f6fc;
-    border-color: #1474dc;
+background: #f5f8fb;
 }
-
-.result-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    color: white;
-    flex-shrink: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.result-card h3 {
+margin: 0 0 6px;
+font-size: 14px;
 }
-
-.result-card h4 {
-    margin: 2px 0 6px;
-    font-size: 13px;
-}
-
 .result-card p {
-    font-size: 11px;
-    color: #657b91;
-    margin: 5px 0;
-    line-height: 1.5;
+margin: 4px 0;
+font-size: 12px;
+color: #718096;
 }
-
+#status {
+font-size: 12px;
+margin-top: 12px;
+color: #607286;
+line-height: 1.5;
+}
 .empty {
-    text-align: center;
-    padding: 25px 5px;
-    color: #71849a;
-    font-size: 12px;
+padding: 14px;
+background: #f5f8fb;
+border-radius: 7px;
+font-size: 12px;
+line-height: 1.5;
+color: #68788b;
+margin-top: 12px;
 }
-
-.location-bar {
-    background: #e5f2fc;
-    padding: 14px;
-    margin: 10px;
-    border-radius: 5px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-}
-
 footer {
-    text-align: center;
-    padding: 8px;
-    color: #71849a;
-    font-size: 11px;
+background: white;
+padding: 15px;
+display: flex;
+justify-content: space-between;
+font-size: 12px;
+color: #627286;
 }
-
-@media(max-width: 1000px) {
-    .main {
-        grid-template-columns: 230px 1fr;
-        height: auto;
-    }
-
-    .map-panel {
-        height: 600px;
-    }
-
-    #googleMap {
-        min-height: 600px;
-    }
-
-    .right-panel {
-        grid-column: 1 / -1;
-        min-height: 300px;
-    }
+@media(max-width: 1050px) {
+main {
+grid-template-columns: 220px 1fr;
 }
-
+.results-panel {
+grid-column: 1 / -1;
+}
+}
 @media(max-width: 650px) {
-    header h2 {
-        font-size: 15px;
-    }
-
-    .header-links {
-        display: none;
-    }
-
-    .main {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .map-panel {
-        height: 430px;
-    }
-
-    #googleMap {
-        min-height: 430px;
-    }
-
-    .location-bar {
-        flex-direction: column;
-        gap: 8px;
-    }
+main {
+display: flex;
+flex-direction: column;
+}
+#map {
+height: 430px;
+min-height: 430px;
+}
+header h1 {
+font-size: 17px;
+}
+footer {
+flex-direction: column;
+gap: 10px;
+}
 }
 </style>
 </head>
-
 <body>
-
 <header>
-    <div class="logo">
-        <div class="logo-icon">📍</div>
-        <div>
-            <h2>Emergency Location Information Tool</h2>
-            <p>Find nearby emergency services quickly and easily</p>
-        </div>
-    </div>
-
-    <div class="header-links">
-        <span onclick="showAbout()">ⓘ About</span>
-        &nbsp;&nbsp;
-        <span onclick="showHelp()">ⓘ Help</span>
-    </div>
+<div>
+<h1>📍 Emergency Location Information Tool</h1>
+<p>Find nearby emergency services quickly and easily</p>
+</div>
+<div>ⓘ About &nbsp; Help</div>
 </header>
-
-
-<div class="main">
-
-    <!-- LEFT SEARCH PANEL -->
-
-    <div class="panel">
-
-        <h4>Enter Location</h4>
-
-        <input
-            type="text"
-            id="location"
-            value="Manama"
-            placeholder="Enter city or area"
-            onkeydown="if(event.key==='Enter') searchLocation()"
-        >
-
-        <p class="example">
-            Example: Manama, Muharraq, Dubai, London
-        </p>
-
-        <h4>Emergency Services</h4>
-
-        <div class="service">
-            <div class="service-name">
-                <div class="circle red">✚</div>
-                Hospitals
-            </div>
-            <input type="checkbox" id="hospital" checked>
-        </div>
-
-        <div class="service">
-            <div class="service-name">
-                <div class="circle blue">✦</div>
-                Police Stations
-            </div>
-            <input type="checkbox" id="police" checked>
-        </div>
-
-        <div class="service">
-            <div class="service-name">
-                <div class="circle red">♨</div>
-                Fire Stations
-            </div>
-            <input type="checkbox" id="fire" checked>
-        </div>
-
-        <div class="service">
-            <div class="service-name">
-                <div class="circle green">☎</div>
-                Emergency Numbers
-            </div>
-            <input type="checkbox" id="numbers" checked>
-        </div>
-
-        <button id="searchBtn" onclick="searchLocation()">
-            🔍 Search
-        </button>
-
-        <div id="status">
-            Enter a location and click Search.
-        </div>
-
-    </div>
-
-
-    <!-- GOOGLE MAP PANEL -->
-
-    <div class="map-panel">
-
-        <iframe
-            id="googleMap"
-            title="Emergency Location Map"
-            src="https://maps.google.com/maps?q=Manama,Bahrain&output=embed"
-            loading="eager"
-            allowfullscreen>
-        </iframe>
-
-        <a
-            id="openMap"
-            class="map-link"
-            href="https://www.google.com/maps/search/Manama+Bahrain"
-            target="_blank"
-            rel="noopener">
-            Open in Google Maps ↗
-        </a>
-
-    </div>
-
-
-    <!-- RESULTS PANEL -->
-
-    <div class="panel right-panel">
-
-        <div class="results-title">
-            📍 Results – <span id="cityName">Manama</span>
-        </div>
-
-        <p class="subtitle">
-            Emergency services near your location
-        </p>
-
-        <div id="results">
-            <div class="empty">
-                Search for a location to find emergency services.
-            </div>
-        </div>
-
-    </div>
-
+<main>
+<section class="panel">
+<h2>Enter Location</h2>
+<p style="font-size:12px;color:gray">
+Search by city, area, or country.
+</p>
+<input
+type="text"
+id="locationInput"
+placeholder="Enter a location..."
+value="Manama, Bahrain"
+>
+<p style="font-size:11px;color:gray">
+Example: Manama, Bahrain
+</p>
+<h3 style="font-size:15px;margin-top:25px">
+Emergency Services
+</h3>
+<label class="service">
+<span class="icon red">✚</span>
+Hospitals
+<input type="checkbox" id="hospitals" checked>
+</label>
+<label class="service">
+<span class="icon blue">●</span>
+Police Stations
+<input type="checkbox" id="police" checked>
+</label>
+<label class="service">
+<span class="icon orange">▲</span>
+Fire Stations
+<input type="checkbox" id="fire" checked>
+</label>
+<label class="service">
+<span class="icon green">☎</span>
+Emergency Numbers
+<input type="checkbox" id="numbers" checked>
+</label>
+<button id="searchButton">
+🔍 Search
+</button>
+<div id="status">
+Enter a location and press Search.
 </div>
-
-
-<div class="location-bar">
-    <span>
-        📍 Location: <b id="bottomLocation">Manama</b>
-    </span>
-
-    <span>
-        Quick access to essential public services when you need them.
-    </span>
+</section>
+<section class="panel" style="padding:5px">
+<div id="map"></div>
+</section>
+<section class="panel results-panel">
+<h2>
+Results – <span id="locationName">Manama</span>
+</h2>
+<p style="font-size:12px;color:gray">
+Emergency services near you
+</p>
+<p id="resultCount" style="font-size:12px;color:gray"></p>
+<div id="results">
+<div class="empty">
+Search for a location to see results.
 </div>
-
+</div>
+</section>
+</main>
 <footer>
-    OSINT Stage 1 Project |
-    Student: Saud Alansari |
-    ID: NC25080
+<span>
+📍 Location:
+<span id="footerLocation">Not searched</span>
+</span>
+<span>
+Quick access to public emergency information.
+</span>
 </footer>
-
-
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+// CREATE MAP
+const map = L.map("map").setView([26.2235, 50.5876], 12);
+L.tileLayer(
+"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+{
+maxZoom: 19,
+attribution: "© OpenStreetMap"
+}
+).addTo(map);
+const markers = L.layerGroup().addTo(map);
 
-// ======================================
-// 1. CHANGE GOOGLE MAP
-// ======================================
+// SERVICE INFORMATION
+const services = {
+hospital: {
+name: "Hospital",
+icon: "✚",
+color: "red",
+marker: "#e94f50"
+},
+police: {
+name: "Police Station",
+icon: "●",
+color: "blue",
+marker: "#2478c9"
+},
+fire: {
+name: "Fire Station",
+icon: "▲",
+color: "orange",
+marker: "#f07842"
+}
+};
 
-function changeMap(searchText) {
-
-    var query = encodeURIComponent(searchText);
-
-    var mapURL =
-        "https://maps.google.com/maps?q=" +
-        query +
-        "&output=embed";
-
-    document.getElementById("googleMap").src = mapURL;
-
-    document.getElementById("openMap").href =
-        "https://www.google.com/maps/search/" + query;
-
+// FETCH WITH TIME LIMIT
+async function fetchWithTimeout(url, options = {}, limit = 12000) {
+const controller = new AbortController();
+const timer = setTimeout(function() {
+controller.abort();
+}, limit);
+try {
+return await fetch(url, {
+...options,
+signal: controller.signal
+});
+} finally {
+clearTimeout(timer);
+}
 }
 
-
-// ======================================
-// 2. DISTANCE CALCULATION
-// ======================================
-
-function distance(lat1, lon1, lat2, lon2) {
-
-    var R = 6371;
-
-    var dLat = (lat2-lat1) * Math.PI/180;
-    var dLon = (lon2-lon1) * Math.PI/180;
-
-    var a =
-        Math.sin(dLat/2)**2 +
-        Math.cos(lat1*Math.PI/180) *
-        Math.cos(lat2*Math.PI/180) *
-        Math.sin(dLon/2)**2;
-
-    var c = 2 * Math.atan2(
-        Math.sqrt(a),
-        Math.sqrt(1-a)
-    );
-
-    return (R*c).toFixed(1);
+// ESCAPE HTML
+function escapeHTML(text) {
+return String(text).replace(/[&<>"']/g, function(char) {
+return {
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#039;"
+}[char];
+});
 }
 
-
-// ======================================
-// 3. SERVICE INFORMATION
-// ======================================
-
-function getInfo(type) {
-
-    if(type === "hospital") {
-        return {
-            title: "Hospital",
-            icon: "✚",
-            color: "#ef4038"
-        };
-    }
-
-    if(type === "police") {
-        return {
-            title: "Police Station",
-            icon: "✦",
-            color: "#1474dc"
-        };
-    }
-
-    return {
-        title: "Fire Station",
-        icon: "♨",
-        color: "#ef4038"
-    };
+// STATUS
+function setStatus(message, error = false) {
+const status = document.getElementById("status");
+status.innerText = message;
+status.style.color = error ? "red" : "#607286";
 }
 
-
-// ======================================
-// 4. CREATE RESULT CARD
-// ======================================
-
-function addResult(name, type, address, km) {
-
-    var info = getInfo(type);
-
-    var card = document.createElement("div");
-    card.className = "result-card";
-
-    var icon = document.createElement("div");
-    icon.className = "result-icon";
-    icon.style.background = info.color;
-    icon.textContent = info.icon;
-
-    var content = document.createElement("div");
-
-    var title = document.createElement("h4");
-    title.textContent = info.title;
-
-    var nameText = document.createElement("p");
-    nameText.textContent = name;
-
-    var addressText = document.createElement("p");
-    addressText.textContent = "📍 " + address;
-
-    var distanceText = document.createElement("p");
-    distanceText.textContent = "➤ " + km + " km away";
-
-    var mapText = document.createElement("p");
-    mapText.style.color = "#0870dc";
-    mapText.textContent = "View Location →";
-
-    content.append(
-        title,
-        nameText,
-        addressText,
-        distanceText,
-        mapText
-    );
-
-    card.append(icon, content);
-
-    // UPDATE MAP WHEN CLICKED
-
-    card.onclick = function() {
-        changeMap(name + " " + address);
-    };
-
-    document.getElementById("results").appendChild(card);
+// FIND LOCATION
+async function findLocation(location) {
+const sources = [
+async function() {
+const url =
+"https://photon.komoot.io/api/?limit=1&q=" +
+encodeURIComponent(location);
+const response = await fetchWithTimeout(url);
+if (!response.ok) {
+throw new Error("Photon unavailable");
+}
+const data = await response.json();
+if (!data.features || !data.features.length) {
+return null;
+}
+const feature = data.features[0];
+const coordinates = feature.geometry.coordinates;
+const properties = feature.properties;
+return {
+lat: Number(coordinates[1]),
+lon: Number(coordinates[0]),
+name: [
+properties.name,
+properties.city,
+properties.country
+].filter(Boolean).join(", ") || location
+};
+},
+async function() {
+const url =
+"https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" +
+encodeURIComponent(location);
+const response = await fetchWithTimeout(url);
+if (!response.ok) {
+throw new Error("Nominatim unavailable");
+}
+const data = await response.json();
+if (!data.length) {
+return null;
+}
+return {
+lat: Number(data[0].lat),
+lon: Number(data[0].lon),
+name: data[0].display_name
+};
+}
+];
+for (const source of sources) {
+try {
+const result = await source();
+if (result) {
+return result;
+}
+} catch (error) {
+console.log("Location source failed:", error);
+}
+}
+throw new Error(
+"Could not find this location. Check your internet or try another location."
+);
 }
 
+// FIND EMERGENCY SERVICES - UPDATED
+async function findServices(lat, lon, selected) {
+let queryParts = [];
+if (selected.includes("hospital")) {
+queryParts.push(
+'node(around:5000,' + lat + ',' + lon + ')["amenity"="hospital"];' +
+'way(around:5000,' + lat + ',' + lon + ')["amenity"="hospital"];'
+);
+}
+if (selected.includes("police")) {
+queryParts.push(
+'node(around:5000,' + lat + ',' + lon + ')["amenity"="police"];' +
+'way(around:5000,' + lat + ',' + lon + ')["amenity"="police"];'
+);
+}
+if (selected.includes("fire")) {
+queryParts.push(
+'node(around:5000,' + lat + ',' + lon + ')["amenity"="fire_station"];' +
+'way(around:5000,' + lat + ',' + lon + ')["amenity"="fire_station"];'
+);
+}
+if (queryParts.length === 0) {
+return [];
+}
+const query =
+'[out:json][timeout:40];(' +
+queryParts.join("") +
+');out center tags;';
+const servers = [
+"https://overpass-api.de/api/interpreter",
+"https://overpass.kumi.systems/api/interpreter",
+"https://overpass.private.coffee/api/interpreter"
+];
+let lastError;
+for (const server of servers) {
+try {
+setStatus("Trying emergency service data server...");
+const response = await fetchWithTimeout(
+server,
+{
+method: "POST",
+headers: {
+"Content-Type":
+"application/x-www-form-urlencoded;charset=UTF-8"
+},
+body: "data=" + encodeURIComponent(query)
+},
+60000
+);
+if (!response.ok) {
+throw new Error("Server error: " + response.status);
+}
+const data = await response.json();
+return data.elements.map(function(item) {
+const amenity = item.tags?.amenity;
+let type = amenity;
+if (amenity === "fire_station") {
+type = "fire";
+}
+const itemLat = item.lat ?? item.center?.lat;
+const itemLon = item.lon ?? item.center?.lon;
+if (
+!services[type] ||
+itemLat == null ||
+itemLon == null
+) {
+return null;
+}
+return {
+type: type,
+name: item.tags.name || services[type].name,
+lat: Number(itemLat),
+lon: Number(itemLon),
+address: [
+item.tags["addr:street"],
+item.tags["addr:city"]
+].filter(Boolean).join(", ")
+};
+}).filter(Boolean);
+} catch (error) {
+lastError = error;
+console.log("Overpass server failed:", server, error);
+}
+}
+throw lastError || new Error("All service servers failed");
+}
 
-// ======================================
-// 5. SEARCH LOCATION
-// ======================================
+// ADD MAP MARKER
+function addMarker(item) {
+const service = services[item.type];
+L.circleMarker(
+[item.lat, item.lon],
+{
+radius: 9,
+color: "white",
+weight: 2,
+fillColor: service.marker,
+fillOpacity: 1
+}
+)
+.addTo(markers)
+.bindPopup(
+"<b>" + escapeHTML(item.name) + "</b><br>" +
+service.name
+);
+}
 
+// ADD RESULT CARD
+function addResult(item) {
+const service = services[item.type];
+const card = document.createElement("div");
+card.className = "result-card";
+const icon = document.createElement("span");
+icon.className = "icon " + service.color;
+icon.textContent = service.icon;
+const content = document.createElement("div");
+const title = document.createElement("h3");
+title.textContent = item.name;
+const type = document.createElement("p");
+type.textContent = service.name;
+const address = document.createElement("p");
+address.textContent =
+item.address || "Address not available";
+content.append(title, type, address);
+card.append(icon, content);
+card.onclick = function() {
+map.setView([item.lat, item.lon], 16);
+};
+document.getElementById("results").appendChild(card);
+}
+
+// EMERGENCY NUMBERS
+function addEmergencyNumbers(locationName) {
+const card = document.createElement("div");
+card.className = "result-card";
+const content = document.createElement("div");
+const title = document.createElement("h3");
+title.textContent = "Emergency Number";
+const number = document.createElement("p");
+if (locationName.toLowerCase().includes("bahrain")) {
+number.textContent = "Bahrain Emergency Number: 999";
+} else {
+number.textContent =
+"Please check the official emergency number for this country.";
+}
+content.append(title, number);
+const icon = document.createElement("span");
+icon.className = "icon green";
+icon.textContent = "☎";
+card.append(icon, content);
+document.getElementById("results").appendChild(card);
+}
+
+// MAIN SEARCH
 async function searchLocation() {
-
-    var location =
-        document.getElementById("location").value.trim();
-
-    var status = document.getElementById("status");
-    var results = document.getElementById("results");
-    var button = document.getElementById("searchBtn");
-
-    if(!location) {
-        alert("Please enter a location.");
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Searching...";
-
-    status.textContent = "Finding location...";
-    results.innerHTML =
-        '<div class="empty">Searching...</div>';
-
-    try {
-
-        // FIND LOCATION
-
-        var geoResponse = await fetch(
-            "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q="
-            + encodeURIComponent(location)
-        );
-
-        if(!geoResponse.ok) {
-            throw new Error("Location service unavailable.");
-        }
-
-        var geoData = await geoResponse.json();
-
-        if(!geoData.length) {
-            throw new Error("Location not found.");
-        }
-
-        var lat = parseFloat(geoData[0].lat);
-        var lon = parseFloat(geoData[0].lon);
-
-        var countryCode =
-            geoData[0].address?.country_code?.toLowerCase() || "";
-
-        // SHOW LOCATION ON GOOGLE MAP
-
-        changeMap(location);
-
-        document.getElementById("cityName").textContent = location;
-        document.getElementById("bottomLocation").textContent = location;
-
-        status.textContent = "Location found. Searching services...";
-
-        // SELECTED SERVICES
-
-        var selected = [];
-
-        if(document.getElementById("hospital").checked) {
-            selected.push("hospital");
-        }
-
-        if(document.getElementById("police").checked) {
-            selected.push("police");
-        }
-
-        if(document.getElementById("fire").checked) {
-            selected.push("fire_station");
-        }
-
-        results.innerHTML = "";
-
-        var count = 0;
-
-        // SEARCH OPENSTREETMAP DATABASE
-
-        if(selected.length > 0) {
-
-            var query = '[out:json][timeout:30];(';
-
-            selected.forEach(function(type) {
-
-                query +=
-                    'nwr["amenity"="' + type + '"](around:10000,' +
-                    lat + ',' + lon + ');';
-
-            });
-
-            query += ');out center tags;';
-
-            var response = await fetch(
-                "https://overpass-api.de/api/interpreter",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type":
-                        "application/x-www-form-urlencoded"
-                    },
-                    body: "data=" + encodeURIComponent(query)
-                }
-            );
-
-            if(!response.ok) {
-                throw new Error(
-                    "Emergency service database unavailable. Try again later."
-                );
-            }
-
-            var data = await response.json();
-
-            data.elements.forEach(function(place) {
-
-                var pLat = place.lat ?? place.center?.lat;
-                var pLon = place.lon ?? place.center?.lon;
-
-                if(pLat == null || pLon == null) return;
-
-                var type = place.tags?.amenity;
-
-                if(!selected.includes(type)) return;
-
-                var name =
-                    place.tags?.name ||
-                    "Unnamed " + getInfo(type).title;
-
-                var address = [
-                    place.tags?.["addr:street"],
-                    place.tags?.["addr:city"],
-                    place.tags?.["addr:country"]
-                ].filter(Boolean).join(", ");
-
-                if(!address) {
-                    address = "Address not available";
-                }
-
-                var km = distance(lat, lon, pLat, pLon);
-
-                addResult(name, type, address, km);
-
-                count++;
-
-            });
-
-        }
-
-        // ======================================
-        // 6. EMERGENCY NUMBERS
-        // ======================================
-
-        if(document.getElementById("numbers").checked) {
-
-            var emergency = document.createElement("div");
-            emergency.className = "result-card";
-
-            var emergencyIcon = document.createElement("div");
-            emergencyIcon.className = "result-icon green";
-            emergencyIcon.textContent = "☎";
-
-            var content = document.createElement("div");
-
-            var title = document.createElement("h4");
-            title.textContent = "Emergency Numbers";
-
-            var number = document.createElement("p");
-
-            if(countryCode === "bh") {
-                number.textContent =
-                    "Bahrain: 999 (Police, Ambulance and Fire)";
-            } else {
-                number.textContent =
-                    "Please check the official emergency number for this country.";
-            }
-
-            content.append(title, number);
-
-            emergency.append(emergencyIcon, content);
-
-            results.appendChild(emergency);
-        }
-
-        if(count === 0 &&
-           !document.getElementById("numbers").checked) {
-
-            results.innerHTML =
-                '<div class="empty">No services found. Try another location.</div>';
-        }
-
-        status.textContent =
-            count + " emergency service locations found.";
-
-    }
-
-    catch(error) {
-
-        status.textContent = "Error: " + error.message;
-
-        results.innerHTML =
-            '<div class="empty">' +
-            error.message +
-            '</div>';
-
-    }
-
-    finally {
-
-        button.disabled = false;
-        button.textContent = "🔍 Search";
-
-    }
-
+const button = document.getElementById("searchButton");
+const location =
+document.getElementById("locationInput").value.trim();
+if (!location) {
+setStatus("Please enter a location!", true);
+return;
+}
+button.disabled = true;
+button.innerText = "Searching...";
+const results = document.getElementById("results");
+results.innerHTML = "";
+document.getElementById("resultCount").innerText = "";
+markers.clearLayers();
+setStatus("Finding location...");
+try {
+// FIND LOCATION
+const place = await findLocation(location);
+const lat = place.lat;
+const lon = place.lon;
+document.getElementById("locationName").innerText =
+place.name.split(",")[0];
+document.getElementById("footerLocation").innerText =
+place.name;
+map.setView([lat, lon], 13);
+L.marker([lat, lon])
+.addTo(markers)
+.bindPopup(escapeHTML(place.name))
+.openPopup();
+
+// SELECT SERVICES
+const selected = [];
+if (document.getElementById("hospitals").checked) {
+selected.push("hospital");
+}
+if (document.getElementById("police").checked) {
+selected.push("police");
+}
+if (document.getElementById("fire").checked) {
+selected.push("fire");
 }
 
-
-// ======================================
-// 7. ABOUT AND HELP
-// ======================================
-
-function showAbout() {
-    alert(
-        "Emergency Location Information Tool\n\n" +
-        "OSINT Stage 1 Project\n" +
-        "Student: Saud Alansari\n" +
-        "ID: NC25080"
-    );
+// SEARCH SERVICES
+let found = [];
+let serviceError = false;
+if (selected.length > 0) {
+setStatus("Location found. Searching emergency services...");
+try {
+found = await findServices(lat, lon, selected);
+} catch (error) {
+console.log(error);
+serviceError = true;
+}
 }
 
-function showHelp() {
-    alert(
-        "1. Enter a city.\n" +
-        "2. Select emergency services.\n" +
-        "3. Press Search.\n" +
-        "4. View the map and results.\n" +
-        "5. Click a result to view its location on Google Maps."
-    );
-}
-
-
-// ======================================
-// 8. START PROJECT
-// ======================================
-
-window.addEventListener("load", function() {
-    changeMap("Manama Bahrain");
-    searchLocation();
+// DISPLAY RESULTS
+found.forEach(function(item) {
+addMarker(item);
+addResult(item);
 });
 
-</script>
+// EMERGENCY NUMBER
+if (document.getElementById("numbers").checked) {
+addEmergencyNumbers(place.name);
+}
 
+// RESULT COUNT
+const count =
+found.length +
+(document.getElementById("numbers").checked ? 1 : 0);
+document.getElementById("resultCount").innerText =
+count + " result(s) found";
+
+// STATUS
+if (serviceError) {
+const warning = document.createElement("div");
+warning.className = "empty";
+warning.innerText =
+"Location found, but emergency service servers did not respond. Try again later or use another network.";
+results.appendChild(warning);
+setStatus(
+"Location found, but service data is unavailable.",
+true
+);
+} else if (found.length === 0 && selected.length > 0) {
+const message = document.createElement("div");
+message.className = "empty";
+message.innerText =
+"No matching services found in the public database within 5 km.";
+results.appendChild(message);
+setStatus("Search completed. No matching services found.");
+} else {
+setStatus("Search completed successfully!");
+}
+}
+catch (error) {
+console.log(error);
+results.innerHTML = "";
+const message = document.createElement("div");
+message.className = "empty";
+message.textContent = error.message;
+results.appendChild(message);
+setStatus(error.message, true);
+}
+finally {
+button.disabled = false;
+button.innerText = "🔍 Search";
+}
+}
+
+// SEARCH BUTTON
+document.getElementById("searchButton")
+.addEventListener("click", searchLocation);
+
+// ENTER KEY
+document.getElementById("locationInput")
+.addEventListener("keydown", function(event) {
+if (event.key === "Enter") {
+searchLocation();
+}
+});
+
+// FIX MAP SIZE
+window.addEventListener("load", function() {
+setTimeout(function() {
+map.invalidateSize();
+}, 500);
+});
+window.addEventListener("resize", function() {
+map.invalidateSize();
+});
+</script>
 </body>
 </html>
-
-
-
-
